@@ -139,6 +139,34 @@ extern "C" fn register_natives() {
         Some(c"Bool"),
         &[p(c"handle:entEntity", c"vehicle")],
     );
+    register_one(
+        rtti,
+        c"SpatialRadioStationCount",
+        SpatialRadioStationCount,
+        Some(c"Int32"),
+        &[],
+    );
+    register_one(
+        rtti,
+        c"SpatialRadioStationId",
+        SpatialRadioStationId,
+        Some(c"String"),
+        &[p(c"Int32", c"index")],
+    );
+    register_one(
+        rtti,
+        c"SpatialRadioStationName",
+        SpatialRadioStationName,
+        Some(c"String"),
+        &[p(c"Int32", c"index")],
+    );
+    register_one(
+        rtti,
+        c"SpatialRadioActiveStationId",
+        SpatialRadioActiveStationId,
+        Some(c"String"),
+        &[],
+    );
 }
 
 #[allow(non_snake_case)]
@@ -348,5 +376,106 @@ unsafe extern "C" fn SpatialRadioIsCar(
     let is_car = crate::vehicle_glass::is_car(&vehicle);
     if !out.is_null() {
         unsafe { *(out as *mut bool) = is_car };
+    }
+}
+
+#[allow(non_snake_case)]
+unsafe extern "C" fn SpatialRadioStationCount(
+    _ctx: *mut c_void,
+    frame: *mut StackFrame,
+    out: *mut c_void,
+    _: i64,
+) {
+    if let Some(frame) = unsafe { frame.as_mut() } {
+        frame.finish_params();
+    }
+    let count = with_engine(true, |e| {
+        let snap = e.status_snapshot();
+        if snap.enabled {
+            snap.stations.len() as i32
+        } else {
+            0
+        }
+    })
+    .unwrap_or(0);
+    if !out.is_null() {
+        unsafe { *(out as *mut i32) = count };
+    }
+}
+
+#[allow(non_snake_case)]
+unsafe extern "C" fn SpatialRadioStationId(
+    _ctx: *mut c_void,
+    frame: *mut StackFrame,
+    out: *mut c_void,
+    _: i64,
+) {
+    let mut index: i32 = -1;
+    if let Some(frame) = unsafe { frame.as_mut() } {
+        unsafe { frame.get_parameter(&mut index) };
+        frame.finish_params();
+    }
+    let id = if index >= 0 {
+        with_engine(true, |e| {
+            e.status_snapshot()
+                .stations
+                .get(index as usize)
+                .map(|s| s.id.clone())
+                .unwrap_or_default()
+        })
+        .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if !out.is_null() {
+        unsafe { RedString::assign(out as *mut RedString, &id) };
+    }
+}
+
+#[allow(non_snake_case)]
+unsafe extern "C" fn SpatialRadioStationName(
+    _ctx: *mut c_void,
+    frame: *mut StackFrame,
+    out: *mut c_void,
+    _: i64,
+) {
+    let mut index: i32 = -1;
+    if let Some(frame) = unsafe { frame.as_mut() } {
+        unsafe { frame.get_parameter(&mut index) };
+        frame.finish_params();
+    }
+    let name = if index >= 0 {
+        with_engine(true, |e| {
+            e.status_snapshot()
+                .stations
+                .get(index as usize)
+                .map(|s| s.display_name.clone())
+                .unwrap_or_default()
+        })
+        .unwrap_or_default()
+    } else {
+        String::new()
+    };
+    if !out.is_null() {
+        unsafe { RedString::assign(out as *mut RedString, &name) };
+    }
+}
+
+#[allow(non_snake_case)]
+unsafe extern "C" fn SpatialRadioActiveStationId(
+    _ctx: *mut c_void,
+    frame: *mut StackFrame,
+    out: *mut c_void,
+    _: i64,
+) {
+    if let Some(frame) = unsafe { frame.as_mut() } {
+        frame.finish_params();
+    }
+    let active = with_engine(false, |e| {
+        e.status_snapshot().active_station_id.unwrap_or_default()
+    })
+    .unwrap_or_default();
+    if !out.is_null() {
+        unsafe { RedString::assign(out as *mut RedString, &active) };
     }
 }

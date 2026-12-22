@@ -275,9 +275,17 @@ pub struct RadioPaths {
 
 impl RadioPaths {
     pub fn in_dir(dir: &Path) -> Self {
-        Self {
-            config_file: dir.join("radio_tidal.json"),
-            token_file: dir.join("radio_tidal_token.json"),
+        let standalone = dir.join("radio.json");
+        if standalone.exists() {
+            Self {
+                config_file: standalone,
+                token_file: dir.join("radio_token.json"),
+            }
+        } else {
+            Self {
+                config_file: dir.join("radio_tidal.json"),
+                token_file: dir.join("radio_tidal_token.json"),
+            }
         }
     }
 }
