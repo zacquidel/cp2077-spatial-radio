@@ -1,0 +1,7 @@
+/target
+**/*.rs.bk
+*.pdb
+*.log
+config/radio.json
+config/radio_tidal.json
+config/radio_tidal_token.json

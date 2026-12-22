@@ -1,0 +1,18 @@
+[package]
+name = "cp2077-spatial-radio"
+description = "Standalone RED4ext Rust plugin for Cyberpunk 2077 3D Spatial Music Radio (Flatscreen & VR)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+name = "cp2077_spatial_radio"
+crate-type = ["cdylib"]
+
+[dependencies]
+cvr-radio = { path = "../cvr-radio" }
+red4ext-abi = { path = "../red4ext-abi" }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_LibraryLoader"] }
+
+[lints]
+workspace = true

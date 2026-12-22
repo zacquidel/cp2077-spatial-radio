@@ -1,0 +1,42 @@
+[package]
+name = "cvr-radio"
+description = "Optional self-contained spatial music radio engine for CyberpunkVRPort (clean-room TIDAL streaming provider, MPEG-DASH/BTS manifest parser, Symphonia decoder, and XAudio2 3D spatial radio)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+base64 = "0.22"
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+symphonia = { version = "0.5", default-features = false, features = ["aac", "flac", "isomp4", "mp3", "pcm", "wav"] }
+ureq = { version = "2", default-features = false, features = ["json"] }
+
+[target.'cfg(not(windows))'.dependencies]
+ureq = { version = "2", default-features = false, features = ["json", "tls"] }
+
+[target.'cfg(windows)'.dependencies]
+native-tls = "0.2"
+ureq = { version = "2", default-features = false, features = ["json", "native-tls"] }
+windows-core = "0.62"
+windows = { version = "0.62", features = [
+    "Foundation",
+    "Media_Control",
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_Audio_XAudio2",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
+    "Win32_System_Variant",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell_PropertiesSystem",
+] }
+
+[lints]
+workspace = true

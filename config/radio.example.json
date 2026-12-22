@@ -1,0 +1,33 @@
+{
+  "enabled": true,
+  "quality": "LOSSLESS",
+  "spatial": {
+    "master_volume": 1.0,
+    "dialogue_duck_gain": 0.25,
+    "closed_door_lpf_hz": 1800.0,
+    "open_door_lpf_hz": 14000.0,
+    "reference_distance_m": 2.5,
+    "max_distance_m": 24.0
+  },
+  "stations": [
+    {
+      "id": "tidal_live",
+      "display_name": "99.9 TIDAL Live",
+      "fm": 99.9,
+      "source_kind": "desktop_app",
+      "source_id": "TIDAL.exe,TIDALPlayer.exe",
+      "capture_device": "",
+      "shuffle": false,
+      "volume": 1.0
+    },
+    {
+      "id": "local_flac_mix",
+      "display_name": "107.7 Local FLAC Mix",
+      "fm": 107.7,
+      "source_kind": "local_folder",
+      "source_id": "C:/Users/YOUR_USER/Music",
+      "shuffle": true,
+      "volume": 1.0
+    }
+  ]
+}
